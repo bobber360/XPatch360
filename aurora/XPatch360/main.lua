@@ -211,9 +211,7 @@ end
 -- Many Xenia descriptions only point to the Xenia README ("See note about
 -- framerate patches in the README."), which is about emulator settings.
 -- Drop those sentences and, for framerate notes, say what it means on a console.
-local FPS_NOTE = "Framerate patch. On a real Xbox 360 the picture is limited to 60 Hz, " ..
-                 "so anything above 60 FPS won't be visible. If the game can't hold the " ..
-                 "higher rate, frame pacing can feel uneven."
+local FPS_NOTE = "Xbox 360 outputs 60 Hz max. Below a steady 60 FPS, frame pacing may feel uneven."
 
 local function consoleDesc(desc)
     if desc == nil or desc == "" then return "No description." end
@@ -577,19 +575,62 @@ function main()
         end
     end
 
+    -- Disc regions from the media_id comments of a file's header, e.g.
+    --   #media_id = "24367742" # Disc (USA, Europe): https://redump.info/...
+    -- -> "USA, EU" (nil if the file has none)
+    local regionShort = { Europe = "EU", Japan = "JP" }
+    local function readRegions(data)
+        if data == nil then return nil end
+        local header = string.match(data, "^(.-)\n%s*%[%[patch%]%]") or data
+        local seen, list = {}, {}
+        for line in string.gmatch(header, "[^\r\n]+") do
+            if not string.match(line, "^%s*title_id") then
+                local r = string.match(line, '"%x%x%x%x%x%x%x%x"%s*,?%s*#[^(]*%(([^)]*)%)')
+                if r then
+                    for part in string.gmatch(r, "[^,]+") do
+                        part = string.match(part, "^%s*(.-)%s*$")
+                        part = regionShort[part] or part
+                        if part ~= "" and not seen[part] then
+                            seen[part] = true
+                            table.insert(list, part)
+                        end
+                    end
+                end
+            end
+        end
+        if #list == 0 then return nil end
+        return table.concat(list, ", ")
+    end
+
     -- The file names are cut to 42 characters on the console, so take the
     -- game's real name from title_name inside its first file (read on demand).
+    -- Regions: if every file of the game has the same ones, they go next to the
+    -- game's name; otherwise next to each file in the file list.
     local function resolveNames(list)
         local changed = false
         for _, g in ipairs(list) do
             if not g.nameRead then
                 g.nameRead = true
-                local data = FileSystem.ReadFile(g.files[1].path)
-                local t = data and string.match(data, 'title_name%s*=%s*"([^"\r\n]*)"')
-                if t and t ~= "" then
-                    g.name = t
-                    g.sortKey = string.lower(t)
-                    changed = true
+                local same = true
+                for i, f in ipairs(g.files) do
+                    local data = FileSystem.ReadFile(f.path)
+                    if i == 1 then
+                        local t = data and string.match(data, 'title_name%s*=%s*"([^"\r\n]*)"')
+                        if t and t ~= "" then
+                            g.name = t
+                            g.sortKey = string.lower(t)
+                            changed = true
+                        end
+                    end
+                    f.regions = readRegions(data)
+                    if f.regions ~= g.files[1].regions then same = false end
+                end
+                if same then
+                    g.regions = g.files[1].regions
+                else
+                    for _, f in ipairs(g.files) do
+                        if f.regions then f.label = f.label .. "  [" .. f.regions .. "]" end
+                    end
                 end
             end
         end
@@ -622,7 +663,8 @@ function main()
         local items = { "[ Settings ]" }
         for _, g in ipairs(list) do
             local count = #g.files
-            table.insert(items, g.name .. (count > 1 and ("  (" .. count .. " files)") or ""))
+            table.insert(items, g.name .. (g.regions and ("  [" .. g.regions .. "]") or "")
+                .. (count > 1 and ("  (" .. count .. " files)") or ""))
         end
         if not showAll then table.insert(items, "[ Show all games (" .. #groups .. ") ]") end
 
