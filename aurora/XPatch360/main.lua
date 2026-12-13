@@ -578,7 +578,8 @@ function main()
     -- Disc regions from the media_id comments of a file's header, e.g.
     --   #media_id = "24367742" # Disc (USA, Europe): https://redump.info/...
     -- -> "USA, EU" (nil if the file has none)
-    local regionShort = { Europe = "EU", Japan = "JP" }
+    local regionShort = { Europe = "EU", Japan = "JP", Australia = "AU", Spain = "ES", Germany = "DE",
+                          France = "FR", Italy = "IT", Korea = "KR", Netherlands = "NL" }
     local function readRegions(data)
         if data == nil then return nil end
         local header = string.match(data, "^(.-)\n%s*%[%[patch%]%]") or data
