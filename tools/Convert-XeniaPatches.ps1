@@ -11,6 +11,9 @@
 #                                 in "remove" are taken out and the [[patch]] blocks of the fix are added
 #                                 (patches that crash or do nothing on a real console, console versions)
 #       title_id + skip = true  : no file of that title ID is converted
+#   - own patch files (same folder, name starts with XP_, e.g. XP_4D5309C9_fh1_tu4.toml): complete
+#     patch files for game versions the Xenia files don't cover; copied as they are without the
+#     XP_ prefix (-> 4D5309C9_fh1_tu4.toml), every patch switched off
 # The original files are not changed.
 #
 # Usage (PowerShell):
@@ -96,9 +99,10 @@ function Get-Hashes([string]$header) {
 }
 
 if (-not $Fixes) { $Fixes = Join-Path $PSScriptRoot 'converter-fixes' }
-$fixByKey = @{}; $skipId = @{}
+$fixByKey = @{}; $skipId = @{}; $ownFiles = @()
 if (Test-Path -LiteralPath $Fixes) {
     Get-ChildItem -LiteralPath $Fixes -File -Filter *.toml | ForEach-Object {
+        if ($_.Name -like 'XP_*') { $ownFiles += $_; return }      # own patch file, copied at the end
         $t     = [IO.File]::ReadAllText($_.FullName)
         $parts = Split-Patches $t
         $hdr   = $parts[0]
@@ -114,7 +118,7 @@ if (Test-Path -LiteralPath $Fixes) {
             $fixByKey["$fid $h"] = @{ Name = $_.Name; Remove = $remove; Add = $add; Count = $parts.Count - 1 }
         }
     }
-    Write-Host "Console fixes: $($fixByKey.Count) game version(s), $($skipId.Count) skipped game(s) ($Fixes)"
+    Write-Host "Console fixes: $($fixByKey.Count) game version(s), $($skipId.Count) skipped game(s), $($ownFiles.Count) own patch file(s) ($Fixes)"
 } else {
     Write-Warning "converter-fixes folder not found ($Fixes) - converting without console fixes"
 }
@@ -177,6 +181,20 @@ Get-ChildItem -LiteralPath $Src -File -Filter *.toml | Sort-Object Name | ForEac
     $copied++
 }
 
+# own patch files: XP_ prefix off, every patch switched off
+$own = 0
+foreach ($f in $ownFiles) {
+    $new = $f.Name.Substring(3)
+    if ($new.Length -gt $MaxLen) { Write-Warning "Own patch file name longer than $MaxLen characters, skipped: $($f.Name)"; continue }
+    if ($used.ContainsKey($new.ToLower())) { Write-Warning "Own patch file has the name of a converted file, skipped: $($f.Name)"; continue }
+    $used[$new.ToLower()] = $true
+    $text = [IO.File]::ReadAllText($f.FullName)
+    $text = [regex]::Replace($text, '(?m)^(\s*is_enabled\s*=\s*)true', '${1}false')
+    [IO.File]::WriteAllText((Join-Path $Dst $new), $text)    # UTF-8 without BOM
+    Write-Host "Own patch file: $($f.Name) -> $new"
+    $own++
+}
+
 Write-Host ""
-Write-Host "$copied files written to $Dst ($fixed with console fixes, $skipped skipped)"
+Write-Host "$($copied + $own) files written to $Dst ($fixed with console fixes, $own own patch files, $skipped skipped)"
 Write-Host "Copy the contents of that folder to Hdd:\Patches\ on the console."
