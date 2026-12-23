@@ -1,0 +1,17 @@
+# XPatch360 converter fix - Toy Story 3 (no TU)
+# Removed Xenia patches: "1280x720 Resolution" (crashes on a console: the game's 50 MB render target memory is
+# too small; with more memory it runs, but only at 22-25 FPS), "60 FPS" (the GPU is the limit:
+# at most 36 FPS even without v-sync, so it stays at 30).
+title_id = "425607E5"
+hash = "A75D707A47A9A416"
+remove = ["1280x720 Resolution", "60 FPS"]
+
+[[patch]]
+    name = "Skip Intro (console)"
+    desc = "Skips the logo and intro videos at start. Uses the check of the game's own hidden skipStartupMovies option."
+    author = "bobber360 & Claude"
+    is_enabled = false
+
+    [[patch.be32]]
+        address = 0x825c8e14
+        value = 0x480000c4 # skipStartupMovies check: bne -> b (always skip)
