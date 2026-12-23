@@ -206,6 +206,10 @@ Some results (same place, before → after):
 - **Gears of War**, 1120x630 + 60 FPS: up to 59 FPS, 40-50 in big fights. 2x MSAA off: 27.3 → 23.6 ms per frame.
 - **Gears of War 3**, Option A (console): 35 → 51 FPS.
 
+> **Playing GTA IV?** Try it together with [XSharper](https://github.com/bobber360/XSharper), our other plugin: a 30 FPS
+> cap, a CPU thread fix (CORES) and anti-aliasing, all set from the Xbox Guide. Use either its FPS CAP or the *Locked 30
+> FPS Frame Pacer* patch, not both.
+
 ### Why some Xenia patches don't work on a console
 
 Xenia patches are made and tested on an emulator running on a PC. The hash check makes sure a patch goes to the
