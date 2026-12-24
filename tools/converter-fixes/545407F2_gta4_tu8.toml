@@ -6,24 +6,6 @@ title_id = "545407F2"
 hash = "797B4775D3BC9853"
 remove = ["Unlock FPS", "Disable blur filter", "Aspect Ratio"]
 
-[[patch]]
-    name = "Resolution 1200x676 (console, early patching required)"
-    desc = "Made for a real Xbox 360: renders at 1200x676 instead of 1280x720, the console scales it to the TV output. Sharper than 1120x630, with a smaller FPS gain. Needs early patching ON in XPatch360's Settings, otherwise it has no effect. Use only one resolution patch."
-    author = "bobber360 & Claude"
-    is_enabled = false
-
-    [[patch.be32]]
-        address = 0x828c0bec
-        value = 0x396004b0 # grcDevice init: width = 1200 (instead of the "width" startup parameter, 1280)
-    [[patch.be32]]
-        address = 0x828c0bf0
-        value = 0x48000018 # b -> store width
-    [[patch.be32]]
-        address = 0x828c0c0c
-        value = 0x392002a4 # height = 676 (instead of "height", 720)
-    [[patch.be32]]
-        address = 0x828c0c10
-        value = 0x48000018 # b -> store height
 
 [[patch]]
     name = "Resolution 1120x630 (console, early patching required)"
