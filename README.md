@@ -28,7 +28,7 @@ depth of field, shadows and more. XPatch360 brings them to real hardware (RGH / 
 - **Version check by hash**: the plugin computes the same module hash Xenia does and applies a patch file only if
   the file lists that hash. A file made for another TU, region or disc is skipped instead of writing to wrong
   addresses.
-- **Console patches**: patches made and tested on a real Xbox 360 - lower render resolutions, a steady 30 FPS,
+- **Console patches**: patches made and tested on a real Xbox 360 - lower render resolutions, costly effects off,
   console-safe versions of Xenia patches that crash on real hardware (see [Console patches](#console-patches)).
 - **Early patching** (optional): patches go in before the game runs its first instruction, so settings the game
   reads only once at start (like the render resolution) can be changed too.
@@ -192,10 +192,11 @@ Patches made for and tested on a real Xbox 360. The converter adds them to the c
 
 | Game | TU | Console patches | Taken out |
 |---|---|---|---|
-| Grand Theft Auto IV | 8 | Resolution 1120x630 / 960x540 *(early patching required)*, Locked 30 FPS Frame Pacer, Traffic & Pedestrian Density 70%, Cheap Audio Effects, Disable Depth of Field, Disable Warp Shadow | Unlock FPS (uneven frame times), Disable blur filter (no effect), Aspect Ratio (21:9, stretched on a TV) |
+| Grand Theft Auto IV | 8 | Resolution 1120x630 / 960x540 *(early patching required)*, Traffic & Pedestrian Density 70%, Cheap Audio Effects, Disable Motion Blur, Disable Warp Shadow | Unlock FPS (uneven frame times), Disable blur filter (changes a bloom value, not the blur), Aspect Ratio (21:9, stretched on a TV) |
 | Red Dead Redemption | 9 | Disable V-Sync, 60 FPS V-Sync | Unlock FPS (black screen) |
 | Gears of War | 5 | Resolution 1120x630, Disable 2x MSAA, Disable Motion Blur / Gaussian Blur (renamed, with notes) | Texture Streaming Fix (196 MB texture pool), 21:9 and 16:10 aspect ratios |
 | Gears of War 3 | 6 | Performance Patch, Option A (console) | Option A (crashes when the campaign loads), Option B (no FPS gain), 21:9 aspect ratio |
+| Need for Speed: Most Wanted (2005) | - | Disable HDR & Bloom, Disable Depth of Field, Disable Motion Blur, 2x MSAA only, Disable MSAA, 1024x576 *(early patching required)* | Disable Post Processing (only hides HDR, replaced), Skip audio loop stuck code (only needed in Xenia) |
 | Batman: Arkham City | 6 | 60 FPS V-Sync, Disable V-Sync with a 60 FPS cap | Unlock FPS (replaced by the two) |
 | Call of Duty 4 | all | - (the whole game is left out: already 60 FPS, the 720p patch runs out of memory) | |
 
@@ -207,8 +208,7 @@ Some results (same place, before → after):
 - **Gears of War 3**, Option A (console): 35 → 51 FPS.
 
 > **Playing GTA IV?** Try it together with [XSharper](https://github.com/bobber360/XSharper), our other plugin: a 30 FPS
-> cap, a CPU thread fix (CORES) and anti-aliasing, all set from the Xbox Guide. Use either its FPS CAP or the *Locked 30
-> FPS Frame Pacer* patch, not both.
+> cap, a CPU thread fix (CORES) and anti-aliasing, all set from the Xbox Guide.
 
 ### Why some Xenia patches don't work on a console
 
@@ -217,15 +217,18 @@ right addresses, not that the console can handle it:
 
 - **More GPU memory and speed on a PC.** A native 720p patch for Call of Duty 4 stops with *error: out of memory*;
   larger texture pools (Gears of War) can run out of memory in big levels.
-- **Patches that fix emulator problems.** GTA IV's *Disable blur filter* does nothing on a console; the console
-  *Disable Depth of Field* does what was meant.
+- **Patches that miss their target.** GTA IV's *Disable blur filter* changes a bloom value, not the blur. The depth of
+  field is already off in HD on the console.
+- **Patches that fix emulator problems.** Need for Speed: Most Wanted's *Skip audio loop stuck code* is only needed in
+  Xenia.
 - **Writes the emulator forgives.** Gears of War 3's *Performance Patch, Option A* writes into the middle of an
   instruction; the console crashes as soon as that code runs. Some aspect ratio patches put code over live
   functions of the game.
 - **Frame rate unlocks.** GTA IV's and RDR's *Unlock FPS* skip the game's `Sleep()`; on a console that gives uneven
   frame times or a black screen.
-- **Resolutions.** The width must be a multiple of 80 (the EDRAM tile width), otherwise a strip of garbage
-  appears on the right; the height must be even.
+- **Resolutions.** Use a width that is a multiple of 160 (1120, 960, ...), otherwise a strip of garbage can appear on the
+  right; the height must be even. A game's own render modes are fine too, like the 1024x576 of Need for Speed: Most
+  Wanted.
 
 Found something that works, or a Xenia patch that doesn't? Please report it in
 [Discussions](https://github.com/bobber360/XPatch360/discussions/1).

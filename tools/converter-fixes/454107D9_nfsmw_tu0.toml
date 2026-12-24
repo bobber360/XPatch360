@@ -1,0 +1,79 @@
+# XPatch360 converter fix - Need for Speed: Most Wanted 2005 (no TU)
+# Removed Xenia patches: "Disable Post Processing" (only hides HDR, replaced by "Disable HDR & Bloom (console)"),
+# "Skip audio loop stuck code" (only needed in Xenia).
+# The Xenia file covers six regions with the same addresses. Tested on PAL-ENG only.
+title_id = "454107D9"
+hash = "406DA35685AD7559"
+remove = ["Disable Post Processing", "Skip audio loop stuck code"]
+
+[[patch]]
+    name = "Disable HDR & Bloom (console)"
+    desc = "Turns off HDR (eye adaptation) and bloom, and skips their render passes. The yellow color filter and the light flares stay. Gives a few FPS."
+    author = "illusion, bobber360 & Claude"
+    is_enabled = false
+
+    [[patch.be32]]
+        address = 0x82224710
+        value = 0x39400000 # HDR off
+    [[patch.be32]]
+        address = 0x8222442c
+        value = 0x39200000 # HDR_ENABLED = 0
+    [[patch.be32]]
+        address = 0x82908ab4
+        value = 0x00000000 # g_fBloomScale = 0
+    [[patch.be32]]
+        address = 0x824424d4
+        value = 0x60000000 # skip the luminance, blur and bloom passes
+
+[[patch]]
+    name = "Disable Depth of Field (console)"
+    desc = "Turns off depth of field and skips its render pass. Gives a few FPS."
+    author = "bobber360 & Claude"
+    is_enabled = false
+
+    [[patch.be32]]
+        address = 0x822241c0
+        value = 0x60000000 # depth of field is never active
+    [[patch.be32]]
+        address = 0x82224280
+        value = 0x480000d4 # DEPTHOFFIELD_ENABLED = 0
+
+[[patch]]
+    name = "Disable Motion Blur (console)"
+    desc = "Turns off the speed blur."
+    author = "bobber360 & Claude"
+    is_enabled = false
+
+    [[patch.be32]]
+        address = 0x82223ec8
+        value = 0x4800004c # no blur offset
+
+[[patch]]
+    name = "2x MSAA only (console)"
+    desc = "Always 2x MSAA. The game switches between 2x and 4x by itself. Use only one MSAA or resolution patch."
+    author = "bobber360 & Claude"
+    is_enabled = false
+
+    [[patch.be32]]
+        address = 0x82441a78
+        value = 0x480001b0 # always render mode 3 (2x MSAA)
+
+[[patch]]
+    name = "Disable MSAA (console)"
+    desc = "No anti-aliasing, jagged edges. Use only one MSAA or resolution patch."
+    author = "bobber360 & Claude"
+    is_enabled = false
+
+    [[patch.be32]]
+        address = 0x82441a78
+        value = 0x4bffff8c # always render mode 2 (no MSAA)
+
+[[patch]]
+    name = "1024x576 (console, early patching required)"
+    desc = "The game's own SD mode with 2x MSAA: 50-60 FPS, but a softer picture. Needs early patching ON in XPatch360's Settings. Use only one MSAA or resolution patch."
+    author = "bobber360 & Claude"
+    is_enabled = false
+
+    [[patch.be32]]
+        address = 0x8244034c
+        value = 0x48000074 # always take the 1024x576 path
