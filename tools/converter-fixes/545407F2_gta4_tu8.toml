@@ -216,3 +216,16 @@ remove = ["Unlock FPS", "Disable blur filter", "Aspect Ratio"]
     [[patch.be32]]
         address = 0x822cfd68
         value = 0xec1ce028 # fsubs f0,f28,f28: motion blur length = 0
+
+[[patch]]
+    name = "Car Detail Distance 50% (console)"
+    desc = "The most detailed car models are only used up to half the distance (100 -> 50). Can help a little in heavy traffic. Cars still disappear at the same distance (200)."
+    author = "bobber360 & Claude"
+    is_enabled = false
+
+    [[patch.be32]]
+        address = 0x8237ab18
+        value = 0x60000000 # keep the value below when the visual settings load
+    [[patch.be32]]
+        address = 0x82aa1544
+        value = 0x42480000 # car.lod.distance.high = 50.0 (was 100.0)

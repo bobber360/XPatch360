@@ -193,7 +193,7 @@ Patches made for and tested on a real Xbox 360. The converter adds them to the c
 
 | Game | TU | Console patches | Taken out |
 |---|---|---|---|
-| Grand Theft Auto IV | 8 | Resolution 1120x630 / 960x540 *(early patching required)*, Traffic & Pedestrian Density 70%, Cheap Audio Effects, Disable Motion Blur, Disable Warp Shadow | Unlock FPS (uneven frame times), Disable blur filter (changes a bloom value, not the blur), Aspect Ratio (21:9, stretched on a TV) |
+| Grand Theft Auto IV | 8 | Resolution 1120x630 / 960x540 *(early patching required)*, Traffic & Pedestrian Density 70%, Cheap Audio Effects, Disable Motion Blur, Disable Warp Shadow, Car Detail Distance 50% | Unlock FPS (uneven frame times), Disable blur filter (changes a bloom value, not the blur), Aspect Ratio (21:9, stretched on a TV) |
 | Red Dead Redemption | 9 | Disable V-Sync, 60 FPS V-Sync | Unlock FPS (black screen) |
 | Gears of War | 5 | Resolution 1120x630, Disable 2x MSAA, Disable Motion Blur / Gaussian Blur (renamed, with notes) | Texture Streaming Fix (196 MB texture pool), 21:9 and 16:10 aspect ratios |
 | Gears of War 3 | 6 | Performance Patch, Option A (console) | Option A (crashes when the campaign loads), Option B (no FPS gain), 21:9 aspect ratio |
