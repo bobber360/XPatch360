@@ -50,14 +50,15 @@ switched off.</sub></p>
 
 - Xbox 360 with RGH or JTAG, **Dashlaunch**
 - **Aurora** dashboard (for the menu; the plugin works without it if you edit the files by hand)
-- To build the plugin: Visual Studio 2010, the Xbox 360 SDK and xextool (see [Building the plugin](#building-the-plugin))
+- Only if you want to build the plugin yourself: Visual Studio 2010, the Xbox 360 SDK and xextool (see
+  [Building the plugin](#building-the-plugin))
 
 ## Install
 
-XPatch360 is distributed as source only: a built `XPatch360.xex` would contain Microsoft SDK code, so there is no
-binary release. Build the plugin yourself first (see [Building the plugin](#building-the-plugin)), then:
+Download the ready-made `XPatch360.xex` from [Releases](https://github.com/bobber360/XPatch360/releases), or
+[build it yourself](#building-the-plugin), then:
 
-1. Copy your `XPatch360.xex` to the console, e.g. `Hdd:\XPatch360.xex`.
+1. Copy `XPatch360.xex` to the console, e.g. `Hdd:\XPatch360.xex`.
 2. Add it to a free plugin slot in `launch.ini`:
    ```ini
    [Plugins]
